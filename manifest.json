@@ -1,0 +1,26 @@
+{
+  "name": "Roadmap Ingeniería en Logística",
+  "short_name": "KPI Logística",
+  "description": "Tracker de avance y KPIs del roadmap de programación aplicada a Ingeniería en Logística.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b111a",
+  "theme_color": "#0b111a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any 192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.svg",
+      "sizes": "any 192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

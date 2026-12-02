@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b111a">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Tracker de avance y KPIs del roadmap de programación aplicada a Ingeniería en Logística.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>KPI Roadmap Logística</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <style>
+    :root {
+      --bg: #0b111a;
+      --bg-elevated: #121b29;
+      --bg-card: #162233;
+      --bg-item: #101927;
+      --bg-hover: #1d2c42;
+      --border: #25354d;
+      --border-strong: #334866;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #22d3ee;
+      --accent-strong: #06b6d4;
+      --accent-bg: rgba(34, 211, 238, 0.12);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --tap: 48px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Panel superior fijo con KPI Global */
+    .kpi-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 17, 26, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi-header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background-color: #1e293b;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-strong), var(--success));
+      transition: width 0.28s ease;
+    }
+
+    .kpi-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .offline-pill.is-offline .offline-dot {
+      background: var(--warning);
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+    }
+
+    .stages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Tarjeta de etapa */
+    .stage-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .stage-card.is-complete {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .stage-toggle {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: var(--bg-card);
+      transition: background-color 0.15s ease;
+    }
+
+    .stage-toggle:active {
+      background-color: var(--bg-hover);
+    }
+
+    .stage-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stage-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-stage {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    .badge-weight {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .badge-contrib {
+      background: var(--success-bg);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .stage-chevron {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border-radius: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .stage-card.is-open .stage-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .stage-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stage-progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #0e1623;
+      overflow: hidden;
+    }
+
+    .stage-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-strong), var(--success));
+      transition: width 0.25s ease;
+    }
+
+    .stage-card.is-complete .stage-progress-fill {
+      background: var(--success);
+    }
+
+    .stage-stats {
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-counter {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Cuerpo desplegable */
+    .stage-body {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      padding: 10px;
+      display: none;
+    }
+
+    .stage-card.is-open .stage-body {
+      display: block;
+    }
+
+    .items-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--bg-item);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .item-row.is-done {
+      border-color: rgba(16, 185, 129, 0.3);
+      background-color: rgba(16, 185, 129, 0.05);
+    }
+
+    .item-check-label {
+      flex: 1;
+      min-width: 0;
+      min-height: var(--tap);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 4px 4px 0;
+    }
+
+    .checkbox-hit {
+      position: relative;
+      width: var(--tap);
+      height: var(--tap);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-checkbox {
+      position: absolute;
+      opacity: 0;
+      width: var(--tap);
+      height: var(--tap);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      pointer-events: none;
+    }
+
+    .checkbox-box svg {
+      width: 15px;
+      height: 15px;
+      stroke: #052e16;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: all 0.15s ease;
+    }
+
+    .item-checkbox:checked + .checkbox-box {
+      background-color: var(--success);
+      border-color: var(--success);
+    }
+
+    .item-checkbox:checked + .checkbox-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .item-checkbox:focus-visible + .checkbox-box {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .item-text-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-text {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text);
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .item-row.is-done .item-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(148, 163, 184, 0.6);
+    }
+
+    .item-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: var(--tap);
+      min-height: var(--tap);
+      width: var(--tap);
+      height: var(--tap);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active,
+    .icon-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .icon-btn.is-danger:active,
+    .icon-btn.is-danger:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .empty-stage {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: var(--bg-item);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .btn-add-item {
+      margin-top: 10px;
+      width: 100%;
+      min-height: var(--tap);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background-color: rgba(34, 211, 238, 0.06);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-add-item:active,
+    .btn-add-item:hover {
+      background-color: rgba(34, 211, 238, 0.14);
+      border-color: var(--accent);
+    }
+
+    /* Footer discreto */
+    .footer-tools {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-heading {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .footer-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .footer-buttons {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .btn-secondary {
+      min-height: var(--tap);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:active,
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary.is-danger:active,
+    .btn-secondary.is-danger:hover {
+      background-color: var(--danger-bg);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-install {
+      min-height: var(--tap);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      background-color: var(--accent-bg);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-install.is-visible {
+      display: inline-flex;
+    }
+
+    .file-protocol-note {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .file-protocol-note.is-visible {
+      display: block;
+    }
+
+    /* Modales */
+    dialog.app-dialog {
+      width: min(92vw, 460px);
+      margin: auto;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog.app-dialog::backdrop {
+      background: rgba(2, 6, 12, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .dialog-message {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      overflow-wrap: break-word;
+    }
+
+    .dialog-input {
+      width: 100%;
+      min-height: 88px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+
+    .dialog-error {
+      min-height: 18px;
+      font-size: 0.8rem;
+      color: #fda4af;
+      margin-bottom: 10px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-dialog {
+      flex: 1 1 120px;
+      min-height: var(--tap);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-dialog-cancel {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-dialog-primary {
+      background-color: var(--accent-strong);
+      color: #042f2e;
+    }
+
+    .btn-dialog-danger {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="kpi-header" aria-label="Resumen KPI Global">
+    <div class="kpi-header-inner">
+      <div class="kpi-top-row">
+        <div class="brand">
+          <span class="brand-eyebrow">Ingeniería en Logística</span>
+          <h1 class="brand-title">Roadmap de Programación</h1>
+        </div>
+        <div class="kpi-score-box">
+          <span class="kpi-label">KPI Global</span>
+          <div id="globalKpiValue" class="kpi-value" aria-live="polite">0.00%</div>
+        </div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="globalProgressBarWrap">
+        <div id="globalProgressBar" class="progress-fill"></div>
+      </div>
+
+      <div class="kpi-meta-row">
+        <span id="globalItemsCounter">0 / 29 ítems completados</span>
+        <span id="networkBadge" class="offline-pill">
+          <span class="offline-dot" aria-hidden="true"></span>
+          <span id="networkText">En línea</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="stagesContainer" class="stages-list" aria-label="Etapas del roadmap"></section>
+
+    <footer class="footer-tools" aria-label="Respaldo y configuración">
+      <button type="button" id="installAppBtn" class="btn-install">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Instalar aplicación en Android
+      </button>
+
+      <div id="fileProtocolNote" class="file-protocol-note">
+        Estás abriendo el archivo de forma local (<code>file://</code>). El guardado funciona, pero para modo offline e instalación PWA debes publicarlo por HTTPS (por ejemplo, en GitHub Pages).
+      </div>
+
+      <p class="footer-heading">Respaldo y administración</p>
+      <div class="footer-buttons">
+        <button type="button" id="exportJsonBtn" class="btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Exportar JSON
+        </button>
+
+        <button type="button" id="importJsonBtn" class="btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Importar JSON
+        </button>
+
+        <button type="button" id="restoreDefaultBtn" class="btn-secondary is-danger">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Restaurar defecto
+        </button>
+      </div>
+
+      <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
+    </footer>
+  </main>
+
+  <!-- Modal para agregar / editar ítem -->
+  <dialog id="itemDialog" class="app-dialog" aria-labelledby="itemDialogTitle">
+    <form id="itemDialogForm" novalidate>
+      <h2 id="itemDialogTitle" class="dialog-title">Agregar ítem</h2>
+      <p id="itemDialogSubtitle" class="dialog-message"></p>
+      <label for="itemTextInput" class="sr-only">Descripción del ítem</label>
+      <textarea id="itemTextInput" class="dialog-input" placeholder="Ej.: Módulo de optimización de rutas con Python" maxlength="260" required></textarea>
+      <div id="itemDialogError" class="dialog-error" aria-live="polite"></div>
+      <div class="dialog-actions">
+        <button type="button" id="itemDialogCancel" class="btn-dialog btn-dialog-cancel">Cancelar</button>
+        <button type="submit" id="itemDialogSave" class="btn-dialog btn-dialog-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal de confirmación -->
+  <dialog id="confirmDialog" class="app-dialog" aria-labelledby="confirmDialogTitle">
+    <h2 id="confirmDialogTitle" class="dialog-title">Confirmar acción</h2>
+    <p id="confirmDialogMessage" class="dialog-message"></p>
+    <div class="dialog-actions">
+      <button type="button" id="confirmDialogCancel" class="btn-dialog btn-dialog-cancel">Cancelar</button>
+      <button type="button" id="confirmDialogAccept" class="btn-dialog btn-dialog-danger">Confirmar</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'roadmap_logistica_kpi_v1';
+      const UI_STATE_KEY = 'roadmap_logistica_ui_v1';
+      const FIXED_WEIGHTS = [30, 25, 15, 20, 10];
+
+      const DEFAULT_STAGES = [
+        {
+          id: 'etapa-1',
+          number: 1,
+          title: 'Fundamentos y Lógica (CS50x de Harvard)',
+          weight: 30,
+          items: [
+            'Semana 0: Scratch y lógica computacional',
+            'Semana 1: Lenguaje C (sintaxis, variables, condicionales, ciclos)',
+            'Semana 2: Arrays (arreglos, cadenas de texto, compilación)',
+            'Semana 3: Algoritmos (búsqueda, ordenamiento, complejidad)',
+            'Semana 4: Memoria (punteros, asignación dinámica, archivos)',
+            'Semana 5: Estructuras de datos (listas enlazadas, árboles, tablas hash)',
+            'Semana 6: Python (transición desde C a Python)',
+            'Semana 7: SQL (bases de datos relacionales básicas)',
+            'Módulo de Inteligencia Artificial (CS50x 2026)',
+            'Semana 8: HTML, CSS y JavaScript (fundamentos web)',
+            'Semana 9: Flask (desarrollo de aplicaciones web)'
+          ]
+        },
+        {
+          id: 'etapa-2',
+          number: 2,
+          title: 'Automatización y Análisis con Python',
+          weight: 25,
+          items: [
+            'Módulo PCEP 1: Fundamentos de programación y sintaxis Python',
+            'Módulo PCEP 2: Tipos de datos, variables y operaciones básicas',
+            'Módulo PCEP 3: Control de flujo (condicionales y bucles) y colecciones (listas, diccionarios)',
+            'Módulo PCEP 4: Funciones, excepciones y preparación del examen oficial del Python Institute',
+            'Práctica Logística 1: Manipulación de planillas Excel y CSV con Pandas y OpenPyXL',
+            'Práctica Logística 2: Proyecto propio de automatización de reportes de inventario o rutas'
+          ]
+        },
+        {
+          id: 'etapa-3',
+          number: 3,
+          title: 'Gestión de Bases de Datos (SQL en Khan Academy)',
+          weight: 15,
+          items: [
+            'Unidad 1: Conceptos básicos de SQL (creación de tablas y consultas SELECT)',
+            'Unidad 2: Consultas SQL más avanzadas (filtros AND/OR, agregaciones GROUP BY, HAVING)',
+            'Unidad 3: Consultas relacionales (cruce de tablas con JOIN)',
+            'Unidad 4: Modificación de bases de datos (UPDATE, DELETE y estructura tipo ERP/WMS)'
+          ]
+        },
+        {
+          id: 'etapa-4',
+          number: 4,
+          title: 'Inteligencia de Negocios (Power BI, ruta Microsoft Learn PL-300)',
+          weight: 20,
+          items: [
+            'Módulo PL-300 1: Preparar los datos (conexión a fuentes y limpieza en Power Query)',
+            'Módulo PL-300 2: Modelar los datos (relaciones y fórmulas DAX para KPIs)',
+            'Módulo PL-300 3: Visualizar y analizar los datos (diseño de dashboards operativos)',
+            'Módulo PL-300 4: Administrar y proteger Power BI (workspaces y seguridad)',
+            'Certificación: simulación y rendición del examen oficial PL-300'
+          ]
+        },
+        {
+          id: 'etapa-5',
+          number: 5,
+          title: 'Automatización Avanzada e Inteligencia Artificial',
+          weight: 10,
+          items: [
+            'Módulo 1: Consumo de APIs REST desde Python (peticiones GET/POST y manejo de JSON)',
+            'Módulo 2: Integración de APIs de modelos de lenguaje (LLMs) en scripts de Python',
+            'Módulo 3: Proyecto final, flujo logístico automatizado que cruza datos e interpreta resultados con IA'
+          ]
+        }
+      ];
+
+      function generateId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function createDefaultData() {
+        return {
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          stages: DEFAULT_STAGES.map((stage) => ({
+            id: stage.id,
+            number: stage.number,
+            title: stage.title,
+            weight: stage.weight,
+            items: stage.items.map((text) => ({
+              id: generateId(),
+              text,
+              completed: false
+            }))
+          }))
+        };
+      }
+
+      function validateAndNormalizePayload(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          return { ok: false, error: 'El archivo no contiene un objeto JSON válido.' };
+        }
+        if (!Array.isArray(raw.stages) || raw.stages.length !== FIXED_WEIGHTS.length) {
+          return {
+            ok: false,
+            error: `El respaldo debe tener exactamente ${FIXED_WEIGHTS.length} etapas.`
+          };
+        }
+
+        const normalizedStages = [];
+        for (let i = 0; i < FIXED_WEIGHTS.length; i++) {
+          const s = raw.stages[i];
+          const expectedWeight = FIXED_WEIGHTS[i];
+          if (!s || typeof s !== 'object' || Array.isArray(s)) {
+            return { ok: false, error: `La etapa ${i + 1} tiene un formato inválido.` };
+          }
+          if (typeof s.title !== 'string' || s.title.trim().length === 0) {
+            return { ok: false, error: `La etapa ${i + 1} no tiene un nombre válido.` };
+          }
+          if (s.weight !== undefined && s.weight !== expectedWeight) {
+            return {
+              ok: false,
+              error: `El peso de la etapa ${i + 1} debe ser ${expectedWeight}% (recibido: ${s.weight}%).`
+            };
+          }
+          if (!Array.isArray(s.items)) {
+            return { ok: false, error: `La etapa ${i + 1} no contiene una lista de ítems.` };
+          }
+
+          const normalizedItems = [];
+          for (let j = 0; j < s.items.length; j++) {
+            const item = s.items[j];
+            if (!item || typeof item !== 'object' || Array.isArray(item)) {
+              return { ok: false, error: `Ítem ${j + 1} de la etapa ${i + 1} inválido.` };
+            }
+            if (typeof item.text !== 'string' || item.text.trim().length === 0) {
+              return { ok: false, error: `Ítem ${j + 1} de la etapa ${i + 1} sin texto válido.` };
+            }
+            if (typeof item.completed !== 'boolean') {
+              return {
+                ok: false,
+                error: `Ítem ${j + 1} de la etapa ${i + 1} tiene estado "completed" inválido.`
+              };
+            }
+            normalizedItems.push({
+              id: typeof item.id === 'string' && item.id.trim() ? item.id : generateId(),
+              text: item.text.trim(),
+              completed: item.completed
+            });
+          }
+
+          normalizedStages.push({
+            id: typeof s.id === 'string' && s.id.trim() ? s.id : `etapa-${i + 1}`,
+            number: i + 1,
+            title: s.title.trim(),
+            weight: expectedWeight,
+            items: normalizedItems
+          });
+        }
+
+        return {
+          ok: true,
+          data: {
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            stages: normalizedStages
+          }
+        };
+      }
+
+      function loadRoadmap() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) {
+            const initial = createDefaultData();
+            saveRoadmap(initial);
+            return initial;
+          }
+          const parsed = JSON.parse(saved);
+          const check = validateAndNormalizePayload(parsed);
+          if (check.ok) {
+            return check.data;
+          }
+        } catch (err) {
+          console.warn('Error leyendo localStorage, se cargará roadmap por defecto:', err);
+        }
+        const fallback = createDefaultData();
+        saveRoadmap(fallback);
+        return fallback;
+      }
+
+      function saveRoadmap(data) {
+        data.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      function loadOpenStages() {
+        try {
+          const raw = localStorage.getItem(UI_STATE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return new Set(parsed);
+          }
+        } catch (_) {}
+        return new Set(['etapa-1']);
+      }
+
+      function saveOpenStages(set) {
+        try {
+          localStorage.setItem(UI_STATE_KEY, JSON.stringify(Array.from(set)));
+        } catch (_) {}
+      }
+
+      // Cálculos exactos (redondeo a 2 decimales solo al mostrar)
+      function computeStageMetrics(stage) {
+        const total = stage.items.length;
+        let completed = 0;
+        for (let i = 0; i < total; i++) {
+          if (stage.items[i].completed) completed++;
+        }
+
+        if (total === 0) {
+          return {
+            total: 0,
+            completed: 0,
+            itemStageContribution: 0,
+            itemGlobalContribution: 0,
+            stageProgress: 0,
+            globalContribution: 0
+          };
+        }
+
+        const itemStageContribution = 100 / total;
+        const itemGlobalContribution = stage.weight / total;
+        const stageProgress = completed === total ? 100 : (completed * 100) / total;
+        const globalContribution = completed === total ? stage.weight : (completed * stage.weight) / total;
+
+        return {
+          total,
+          completed,
+          itemStageContribution,
+          itemGlobalContribution,
+          stageProgress,
+          globalContribution
+        };
+      }
+
+      function computeGlobalMetrics(data) {
+        let globalKpi = 0;
+        let totalItems = 0;
+        let completedItems = 0;
+
+        const stageMetrics = data.stages.map((stage) => {
+          const m = computeStageMetrics(stage);
+          globalKpi += m.globalContribution;
+          totalItems += m.total;
+          completedItems += m.completed;
+          return m;
+        });
+
+        const clampedGlobal = Math.min(100, Math.max(0, globalKpi));
+        return {
+          globalKpi: clampedGlobal,
+          totalItems,
+          completedItems,
+          stageMetrics
+        };
+      }
+
+      function formatPct(num) {
+        return num.toFixed(2) + '%';
+      }
+
+      // Estado en memoria
+      let roadmapData = loadRoadmap();
+      const openStages = loadOpenStages();
+      let deferredInstallPrompt = null;
+      let toastTimer = null;
+
+      // Referencias DOM
+      const globalKpiValueEl = document.getElementById('globalKpiValue');
+      const globalProgressBarEl = document.getElementById('globalProgressBar');
+      const globalProgressBarWrapEl = document.getElementById('globalProgressBarWrap');
+      const globalItemsCounterEl = document.getElementById('globalItemsCounter');
+      const stagesContainerEl = document.getElementById('stagesContainer');
+      const networkBadgeEl = document.getElementById('networkBadge');
+      const networkTextEl = document.getElementById('networkText');
+      const installAppBtn = document.getElementById('installAppBtn');
+      const fileProtocolNote = document.getElementById('fileProtocolNote');
+
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const importFileInput = document.getElementById('importFileInput');
+      const restoreDefaultBtn = document.getElementById('restoreDefaultBtn');
+
+      const itemDialog = document.getElementById('itemDialog');
+      const itemDialogForm = document.getElementById('itemDialogForm');
+      const itemDialogTitle = document.getElementById('itemDialogTitle');
+      const itemDialogSubtitle = document.getElementById('itemDialogSubtitle');
+      const itemTextInput = document.getElementById('itemTextInput');
+      const itemDialogError = document.getElementById('itemDialogError');
+      const itemDialogCancel = document.getElementById('itemDialogCancel');
+
+      const confirmDialog = document.getElementById('confirmDialog');
+      const confirmDialogTitle = document.getElementById('confirmDialogTitle');
+      const confirmDialogMessage = document.getElementById('confirmDialogMessage');
+      const confirmDialogCancel = document.getElementById('confirmDialogCancel');
+      const confirmDialogAccept = document.getElementById('confirmDialogAccept');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      // Diálogo de confirmación reutilizable
+      let confirmCallback = null;
+      function openConfirmModal({ title, message, confirmLabel = 'Confirmar', danger = true, onConfirm }) {
+        confirmDialogTitle.textContent = title;
+        confirmDialogMessage.textContent = message;
+        confirmDialogAccept.textContent = confirmLabel;
+        confirmDialogAccept.className = danger
+          ? 'btn-dialog btn-dialog-danger'
+          : 'btn-dialog btn-dialog-primary';
+        confirmCallback = onConfirm;
+        confirmDialog.showModal();
+        confirmDialogCancel.focus();
+      }
+
+      confirmDialogCancel.addEventListener('click', () => {
+        confirmCallback = null;
+        confirmDialog.close();
+      });
+
+      confirmDialogAccept.addEventListener('click', () => {
+        const cb = confirmCallback;
+        confirmCallback = null;
+        confirmDialog.close();
+        if (typeof cb === 'function') cb();
+      });
+
+      confirmDialog.addEventListener('click', (e) => {
+        if (e.target === confirmDialog) {
+          confirmCallback = null;
+          confirmDialog.close();
+        }
+      });
+
+      // Diálogo agregar / editar ítem
+      let itemModalState = null;
+      function openItemModal({ mode, stageId, itemId = null }) {
+        const stage = roadmapData.stages.find((s) => s.id === stageId);
+        if (!stage) return;
+
+        itemDialogError.textContent = '';
+        if (mode === 'add') {
+          itemDialogTitle.textContent = `Agregar ítem · Etapa ${stage.number}`;
+          itemDialogSubtitle.textContent = stage.title;
+          itemTextInput.value = '';
+        } else {
+          const item = stage.items.find((it) => it.id === itemId);
+          if (!item) return;
+          itemDialogTitle.textContent = `Editar ítem · Etapa ${stage.number}`;
+          itemDialogSubtitle.textContent = 'El estado de completado se mantendrá intacto.';
+          itemTextInput.value = item.text;
+        }
+
+        itemModalState = { mode, stageId, itemId };
+        itemDialog.showModal();
+        requestAnimationFrame(() => {
+          itemTextInput.focus();
+          const len = itemTextInput.value.length;
+          itemTextInput.setSelectionRange(len, len);
+        });
+      }
+
+      itemDialogCancel.addEventListener('click', () => {
+        itemModalState = null;
+        itemDialog.close();
+      });
+
+      itemDialog.addEventListener('click', (e) => {
+        if (e.target === itemDialog) {
+          itemModalState = null;
+          itemDialog.close();
+        }
+      });
+
+      itemDialogForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!itemModalState) return;
+        const text = itemTextInput.value.trim();
+        if (!text) {
+          itemDialogError.textContent = 'Escribe una descripción antes de guardar.';
+          itemTextInput.focus();
+          return;
+        }
+
+        const stage = roadmapData.stages.find((s) => s.id === itemModalState.stageId);
+        if (!stage) return;
+
+        if (itemModalState.mode === 'add') {
+          stage.items.push({
+            id: generateId(),
+            text,
+            completed: false
+          });
+          openStages.add(stage.id);
+          saveOpenStages(openStages);
+          showToast('Ítem agregado');
+        } else {
+          const item = stage.items.find((it) => it.id === itemModalState.itemId);
+          if (item) {
+            item.text = text;
+            showToast('Ítem actualizado');
+          }
+        }
+
+        saveRoadmap(roadmapData);
+        itemModalState = null;
+        itemDialog.close();
+        render();
+      });
+
+      // Renderizado completo (seguro contra XSS usando textContent y DOM APIs)
+      function createSvgIcon(pathMarkup, size = 18) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', String(size));
+        svg.setAttribute('height', String(size));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = pathMarkup;
+        return svg;
+      }
+
+      function render() {
+        const metrics = computeGlobalMetrics(roadmapData);
+
+        const globalPctStr = formatPct(metrics.globalKpi);
+        globalKpiValueEl.textContent = globalPctStr;
+        globalProgressBarEl.style.width = `${metrics.globalKpi}%`;
+        globalProgressBarWrapEl.setAttribute('aria-valuenow', metrics.globalKpi.toFixed(2));
+        globalItemsCounterEl.textContent = `${metrics.completedItems} / ${metrics.totalItems} ítems completados`;
+
+        const fragment = document.createDocumentFragment();
+
+        roadmapData.stages.forEach((stage, idx) => {
+          const m = metrics.stageMetrics[idx];
+          const isOpen = openStages.has(stage.id);
+          const isComplete = m.total > 0 && m.completed === m.total;
+
+          const card = document.createElement('article');
+          card.className = 'stage-card' + (isOpen ? ' is-open' : '') + (isComplete ? ' is-complete' : '');
+
+          // Cabecera desplegable
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'stage-toggle';
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          toggleBtn.setAttribute('aria-controls', `stage-body-${stage.id}`);
+
+          const headerTop = document.createElement('div');
+          headerTop.className = 'stage-header-top';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'stage-title-wrap';
+
+          const badges = document.createElement('div');
+          badges.className = 'stage-badges';
+
+          const badgeStage = document.createElement('span');
+          badgeStage.className = 'badge badge-stage';
+          badgeStage.textContent = `Etapa ${stage.number}`;
+
+          const badgeWeight = document.createElement('span');
+          badgeWeight.className = 'badge badge-weight';
+          badgeWeight.textContent = `Peso: ${stage.weight}%`;
+
+          const badgeContrib = document.createElement('span');
+          badgeContrib.className = 'badge badge-contrib';
+          badgeContrib.textContent = `KPI: ${formatPct(m.globalContribution)} / ${stage.weight}%`;
+
+          badges.append(badgeStage, badgeWeight, badgeContrib);
+
+          const titleEl = document.createElement('h2');
+          titleEl.className = 'stage-title';
+          titleEl.textContent = stage.title;
+
+          titleWrap.append(badges, titleEl);
+
+          const chevron = document.createElement('span');
+          chevron.className = 'stage-chevron';
+          chevron.appendChild(createSvgIcon('<polyline points="6 9 12 15 18 9"/>', 20));
+
+          headerTop.append(titleWrap, chevron);
+
+          const progressRow = document.createElement('div');
+          progressRow.className = 'stage-progress-row';
+
+          const track = document.createElement('div');
+          track.className = 'stage-progress-track';
+          const fill = document.createElement('div');
+          fill.className = 'stage-progress-fill';
+          fill.style.width = `${m.stageProgress}%`;
+          track.appendChild(fill);
+
+          const stats = document.createElement('div');
+          stats.className = 'stage-stats';
+
+          const pctSpan = document.createElement('span');
+          pctSpan.textContent = formatPct(m.stageProgress);
+
+          const countSpan = document.createElement('span');
+          countSpan.className = 'stage-counter';
+          countSpan.textContent = `(${m.completed}/${m.total})`;
+
+          stats.append(pctSpan, countSpan);
+          progressRow.append(track, stats);
+
+          toggleBtn.append(headerTop, progressRow);
+          toggleBtn.addEventListener('click', () => {
+            if (openStages.has(stage.id)) {
+              openStages.delete(stage.id);
+            } else {
+              openStages.add(stage.id);
+            }
+            saveOpenStages(openStages);
+            const nowOpen = openStages.has(stage.id);
+            card.classList.toggle('is-open', nowOpen);
+            toggleBtn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+          });
+
+          // Cuerpo de etapa
+          const body = document.createElement('div');
+          body.className = 'stage-body';
+          body.id = `stage-body-${stage.id}`;
+
+          if (stage.items.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.className = 'empty-stage';
+            emptyMsg.textContent = 'Sin ítems en esta etapa. Su avance es 0.00% y no aporta al KPI Global.';
+            body.appendChild(emptyMsg);
+          } else {
+            const ul = document.createElement('ul');
+            ul.className = 'items-list';
+
+            stage.items.forEach((item) => {
+              const li = document.createElement('li');
+              li.className = 'item-row' + (item.completed ? ' is-done' : '');
+
+              const label = document.createElement('label');
+              label.className = 'item-check-label';
+
+              const hit = document.createElement('span');
+              hit.className = 'checkbox-hit';
+
+              const cb = document.createElement('input');
+              cb.type = 'checkbox';
+              cb.className = 'item-checkbox';
+              cb.checked = item.completed;
+              cb.setAttribute('aria-label', item.text);
+              cb.addEventListener('change', () => {
+                item.completed = cb.checked;
+                saveRoadmap(roadmapData);
+                render();
+              });
+
+              const box = document.createElement('span');
+              box.className = 'checkbox-box';
+              box.appendChild(createSvgIcon('<polyline points="20 6 9 17 4 12"/>', 15));
+
+              hit.append(cb, box);
+
+              const textWrap = document.createElement('span');
+              textWrap.className = 'item-text-wrap';
+
+              const textSpan = document.createElement('span');
+              textSpan.className = 'item-text';
+              textSpan.textContent = item.text;
+
+              const subSpan = document.createElement('span');
+              subSpan.className = 'item-sub';
+              subSpan.textContent = `Etapa: +${formatPct(m.itemStageContribution)} · Global: +${formatPct(m.itemGlobalContribution)}`;
+
+              textWrap.append(textSpan, subSpan);
+              label.append(hit, textWrap);
+
+              const actions = document.createElement('div');
+              actions.className = 'item-actions';
+
+              const editBtn = document.createElement('button');
+              editBtn.type = 'button';
+              editBtn.className = 'icon-btn';
+              editBtn.setAttribute('aria-label', `Editar ítem: ${item.text}`);
+              editBtn.title = 'Editar';
+              editBtn.appendChild(createSvgIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>', 18));
+              editBtn.addEventListener('click', () => {
+                openItemModal({ mode: 'edit', stageId: stage.id, itemId: item.id });
+              });
+
+              const deleteBtn = document.createElement('button');
+              deleteBtn.type = 'button';
+              deleteBtn.className = 'icon-btn is-danger';
+              deleteBtn.setAttribute('aria-label', `Eliminar ítem: ${item.text}`);
+              deleteBtn.title = 'Eliminar';
+              deleteBtn.appendChild(createSvgIcon('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 18));
+              deleteBtn.addEventListener('click', () => {
+                openConfirmModal({
+                  title: 'Eliminar ítem',
+                  message: `¿Seguro que deseas eliminar "${item.text}" de la Etapa ${stage.number}? Los porcentajes se recalcularán automáticamente.`,
+                  confirmLabel: 'Eliminar',
+                  danger: true,
+                  onConfirm: () => {
+                    stage.items = stage.items.filter((it) => it.id !== item.id);
+                    saveRoadmap(roadmapData);
+                    render();
+                    showToast('Ítem eliminado');
+                  }
+                });
+              });
+
+              actions.append(editBtn, deleteBtn);
+              li.append(label, actions);
+              ul.appendChild(li);
+            });
+
+            body.appendChild(ul);
+          }
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'btn-add-item';
+          addBtn.appendChild(createSvgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', 18));
+          addBtn.appendChild(document.createTextNode('Agregar ítem'));
+          addBtn.addEventListener('click', () => {
+            openItemModal({ mode: 'add', stageId: stage.id });
+          });
+
+          body.appendChild(addBtn);
+          card.append(toggleBtn, body);
+          fragment.appendChild(card);
+        });
+
+        stagesContainerEl.innerHTML = '';
+        stagesContainerEl.appendChild(fragment);
+      }
+
+      // Exportar JSON
+      exportJsonBtn.addEventListener('click', () => {
+        const payload = JSON.stringify(roadmapData, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `roadmap-logistica-respaldo-${dateStamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Respaldo JSON exportado');
+      });
+
+      // Importar JSON con validación y confirmación
+      importJsonBtn.addEventListener('click', () => {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          let parsed;
+          try {
+            parsed = JSON.parse(String(reader.result));
+          } catch (_) {
+            showToast('Error: el archivo no es un JSON válido.');
+            return;
+          }
+
+          const check = validateAndNormalizePayload(parsed);
+          if (!check.ok) {
+            showToast(`Formato inválido: ${check.error}`);
+            return;
+          }
+
+          const preview = computeGlobalMetrics(check.data);
+          openConfirmModal({
+            title: 'Importar respaldo JSON',
+            message: `Archivo válido: ${preview.totalItems} ítems (${preview.completedItems} completados, KPI ${formatPct(preview.globalKpi)}). ¿Deseas sobrescribir tu progreso actual?`,
+            confirmLabel: 'Sobrescribir',
+            danger: true,
+            onConfirm: () => {
+              roadmapData = check.data;
+              saveRoadmap(roadmapData);
+              render();
+              showToast('Respaldo importado correctamente');
+            }
+          });
+        };
+        reader.onerror = () => {
+          showToast('No se pudo leer el archivo seleccionado.');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Restaurar roadmap por defecto
+      restoreDefaultBtn.addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Restaurar roadmap por defecto',
+          message: 'Se perderán tus ítems personalizados y todo el progreso marcado. ¿Deseas volver al roadmap original?',
+          confirmLabel: 'Restaurar',
+          danger: true,
+          onConfirm: () => {
+            roadmapData = createDefaultData();
+            saveRoadmap(roadmapData);
+            render();
+            showToast('Roadmap restaurado por defecto');
+          }
+        });
+      });
+
+      // Indicador de red
+      function updateOnlineStatus() {
+        const online = navigator.onLine;
+        networkBadgeEl.classList.toggle('is-offline', !online);
+        networkTextEl.textContent = online ? 'En línea' : 'Sin conexión';
+      }
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+
+      // Banner instalación PWA en Android Chrome
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installAppBtn.classList.add('is-visible');
+      });
+
+      installAppBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const result = await deferredInstallPrompt.userChoice;
+        if (result && result.outcome === 'accepted') {
+          showToast('Instalando aplicación...');
+        }
+        deferredInstallPrompt = null;
+        installAppBtn.classList.remove('is-visible');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installAppBtn.classList.remove('is-visible');
+        showToast('Aplicación instalada');
+      });
+
+      // Registro del Service Worker
+      if (window.location.protocol === 'file:') {
+        fileProtocolNote.classList.add('is-visible');
+      } else if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+            console.warn('No se pudo registrar el Service Worker:', err);
+          });
+        });
+      }
+
+      // Render inicial
+      render();
+    })();
+  </script>
+</body>
+</html>
